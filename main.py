@@ -1,16 +1,16 @@
-# This is a sample Python script.
+import os
+from dotenv import load_dotenv
+load_dotenv(".env")
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+from pydantic_ai import Agent
 
+agent = Agent(  
+    f'{os.environ.get("AGENT_DFAULT_MODEL")}',
+    instructions='Be concise, reply with one sentence.',  
+)
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
-
-
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
-
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+result = agent.run_sync('Where does "hello world" come from?')  
+print(result.output)
+"""
+The first known use of "hello, world" was in a 1974 textbook about the C programming language.
+"""
