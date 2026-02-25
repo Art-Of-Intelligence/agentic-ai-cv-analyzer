@@ -1,15 +1,12 @@
-import os
-
-from anthropic import BaseModel
-from fastapi import FastAPI
 from dotenv import load_dotenv
 load_dotenv(".env")
+import os
+from anthropic import BaseModel
+from fastapi import FastAPI
+from agents.reception_agent import reception_agent
+from agents.advanced_cv_analysis_agent import advance_cv_analysis_agent
 
-from pydantic_ai import Agent
-agent = Agent(
-    f'{os.environ.get("AGENT_DFAULT_MODEL")}',
-    instructions='Be concise, reply with one sentence.',
-)
+
 
 app = FastAPI()
 
@@ -24,7 +21,7 @@ def read_root():
 
 @app.post("/chat")
 async def chat(chat_message: Chat):
-    result = await agent.run(chat_message.text)
-    print(result.output)
-    return {"result": result.output}
+    result_reception = await reception_agent.run(chat_message.text)
+    result_result_ad_cv_an= await advance_cv_analysis_agent.run(chat_message.text)
+    return {"result": result_reception.output, "result_result_ad_cv_an" : result_result_ad_cv_an.output}
 
