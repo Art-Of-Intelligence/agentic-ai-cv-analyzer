@@ -8,5 +8,6 @@ dependencies = [
     "fastapi[standard]>=0.133.0",
     "pydantic-ai>=1.63.0",
     "pydantic-ai-slim[groq]>=1.63.0",
+    "pypdf>=6.7.3",
     "python-dotenv>=1.2.1",
 ]
