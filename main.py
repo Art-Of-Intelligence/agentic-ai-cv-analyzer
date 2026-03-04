@@ -1,19 +1,14 @@
+import os
 import shutil
 from typing import Annotated
 
 import pypdf
 from dotenv import load_dotenv
 from fastapi.params import File, Form
-from pypdf import PdfReader
-
 load_dotenv(".env")
-import os
 from anthropic import BaseModel
 from fastapi import FastAPI, UploadFile
-from agents.reception_agent import reception_agent
-from agents.advanced_cv_analysis_agent import advance_cv_analysis_agent
-
-
+from agents.advanced_cv_analysis_agent import advance_cv_analysis_agent, AdvanceCvAnalysisRequest
 
 app = FastAPI()
 
@@ -35,22 +30,10 @@ async def chat(file: Annotated[UploadFile, File(...)],prompt:str = Form(...)):
     with open(f"temp_{file.filename}", "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
-        # Process the PDF using pypdf
-        reader = pypdf.PdfReader(f"temp_{file.filename}")
-        number_of_pages = len(reader.pages)
+    abs_path = os.path.abspath(f"temp_{file.filename}")
 
-        content = ""
-
-        while number_of_pages > 0:
-            number_of_pages -= 1
-
-            content += reader.pages[number_of_pages].extract_text()
-
-        content = content.encode("utf-8")
-        print(content)
-
-
-    result_result_ad_cv_an= await advance_cv_analysis_agent.run(f"{content},{prompt}")
+    request = AdvanceCvAnalysisRequest(file_path=f"{abs_path}",user_request=f"{prompt}")
+    result_result_ad_cv_an= await advance_cv_analysis_agent.run(f"{request}")
     # print(result_reception)
     # print(result_result_ad_cv_an)
     return {"result_result_ad_cv_an" : result_result_ad_cv_an.output}
